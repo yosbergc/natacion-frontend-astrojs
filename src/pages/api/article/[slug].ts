@@ -3,7 +3,7 @@ export const prerender = false;
 import { getSingleArticle } from '../../../services/getSingleArticle';
 
 const cache: { data: Object, timestamp: number } = { data: {}, timestamp: 0 };
-const CACHE_DURATION = 3*60*1000;;
+const CACHE_DURATION = parseInt(import.meta.env.CACHE_TIME);
 
 export const GET: APIRoute = async ({ params }) => {
     const now = Date.now();

@@ -1,0 +1,61 @@
+---
+export const prerender = false;
+const { competenciaId } = Astro.params;
+import Layout from "../../layouts/Layout.astro";
+const urlToFetch = new URL(`/api/competencia/${competenciaId}`, Astro.request.url);
+const solicitud = await fetch(urlToFetch);
+const competencia = await solicitud.json();
+
+// Lista de ejemplo — puedes reemplazarla por datos reales que venga en "competencia"
+const otrasCompetencias = competencia?.otras || [
+    { id: '2023', nombre: 'Competencia 2023' },
+    { id: '2022', nombre: 'Competencia 2022' },
+    { id: '2021', nombre: 'Competencia 2021' },
+];
+---
+<Layout>
+    <div class="px-4 py-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-7xl mx-auto">
+        <!-- Sidebar izquierdo (menú) -->
+        <aside class="md:col-span-1 bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+            <div class="flex flex-col h-full">
+                <a
+                    href="/"
+                    class="inline-flex items-center justify-center px-3 py-2 bg-blue-600 text-white rounded-md font-medium mb-4 hover:bg-blue-700 transition"
+                >
+                    Volver al inicio
+                </a>
+
+                <h2 class="text-lg font-semibold mb-2">Otras competencias</h2>
+                <ul class="space-y-2 overflow-auto">
+                    {otrasCompetencias.map(c => (
+                        <li>
+                            <a
+                                href={`/competencia/${c.id}`}
+                                class="block px-3 py-2 rounded-md hover:bg-gray-100 transition"
+                            >
+                                {c.nombre}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Contenido principal: PDF responsive -->
+        <main class="md:col-span-3">
+            <div class="w-full">
+                <div class="w-full h-[60vh] md:h-[75vh] lg:h-[85vh] bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
+                    <!-- Usamos iframe para mejor compatibilidad; se ajusta a la caja responsiva -->
+                    <iframe
+                        src={competencia.data[0].resultados.url}
+                        class="w-full h-full"
+                        frameborder="0"
+                        aria-label="Resultados en PDF"
+                    />
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</Layout>

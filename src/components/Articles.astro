@@ -1,56 +1,10 @@
 ---
 export const prerender = false;
-export const revalidate = 120;
+import { formatDate } from "../lib/formatDate";
 
-const respuesta: Article[] = [];
-
-interface Article {
-    id: number;
-    slug: string;
-    title: string;
-    date: string;
-    image: string;
-}
-
-interface ArticleResponse {
-    id: number;
-    slug: string;
-    title: string;
-    updatedAt: string;
-    cover: {
-        url: string;
-    };
-}
-
-try {
-    const solicitud = await fetch(`${import.meta.env.DOMINIO}/articles?populate=cover`, {
-    headers: {
-        Authorization: `Bearer ${import.meta.env.API_KEY}`,
-        },
-    })
-    const data = await solicitud.json()
-    if (data?.data && data.data.length > 0) {
-        data.data.forEach((article: ArticleResponse) => {
-        respuesta.push({
-            id: article.id,
-            slug: article.slug,
-            title: article.title,
-            date: article.updatedAt,
-            image: article.cover.url
-            });
-        });
-}
-} catch (error) {
-    console.error("Error fetching articles:", error);
-}
-
-const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("es-ES", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    })
-    
+const url = new URL('/api/article', Astro.request.url);
+const solicitud = await fetch(url)
+let respuesta = await solicitud.json();
 ---
 <section class="px-4 py-8 max-w-7xl mx-auto">
     <header class="mb-6">
@@ -59,7 +13,7 @@ const formatDate = (d: string) =>
     </header>
 
     <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {respuesta.map((article) => (
+        {respuesta && Array.isArray(respuesta) && respuesta.map((article) => (
             <li class="group">
                 <a
                     href={`/blog/${article.slug}`}
