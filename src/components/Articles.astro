@@ -1,0 +1,86 @@
+---
+export const prerender = false;
+export const revalidate = 120;
+
+const respuesta: Article[] = [];
+
+interface Article {
+    id: number;
+    slug: string;
+    title: string;
+    date: string;
+    image: string;
+}
+
+interface ArticleResponse {
+    id: number;
+    slug: string;
+    title: string;
+    updatedAt: string;
+    cover: {
+        url: string;
+    };
+}
+
+try {
+    const solicitud = await fetch(`${import.meta.env.DOMINIO}/articles?populate=cover`, {
+    headers: {
+        Authorization: `Bearer ${import.meta.env.API_KEY}`,
+        },
+    })
+    const data = await solicitud.json()
+    if (data?.data && data.data.length > 0) {
+        data.data.forEach((article: ArticleResponse) => {
+        respuesta.push({
+            id: article.id,
+            slug: article.slug,
+            title: article.title,
+            date: article.updatedAt,
+            image: article.cover.url
+            });
+        });
+}
+} catch (error) {
+    console.error("Error fetching articles:", error);
+}
+
+const formatDate = (d: string) =>
+    new Date(d).toLocaleDateString("es-ES", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    })
+    
+---
+<section class="px-4 py-8 max-w-7xl mx-auto">
+    <header class="mb-6">
+        <h2 class="text-2xl md:text-3xl font-semibold text-slate-800">Artículos recientes</h2>
+        <p class="text-sm text-slate-500">Consejos, rutinas y técnica para nadadores</p>
+    </header>
+
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {respuesta.map((article) => (
+            <li class="group">
+                <a
+                    href={`/blog/${article.slug}`}
+                    class="block rounded-xl overflow-hidden bg-white shadow-md hover:shadow-xl transform transition duration-300 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    aria-label={article.title}
+                >
+                    <div class="h-44 w-full bg-slate-100 overflow-hidden">
+                        <img
+                            src={article.image}
+                            alt={article.title}
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
+                        />
+                    </div>
+
+                    <div class="p-4">
+                        <h3 class="text-lg font-medium text-slate-900 line-clamp-2">{article.title}</h3>
+                        <p class="mt-2 text-sm text-slate-500">{formatDate(article.date)}</p>
+                    </div>
+                </a>
+            </li>
+        ))}
+    </ul>
+</section>

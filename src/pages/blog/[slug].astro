@@ -1,0 +1,21 @@
+---
+export const prerender = false;
+const { slug } = Astro.params
+const urlToFetch = new URL(`/api/article/${slug}`, Astro.request.url)
+const solicitud = await fetch(urlToFetch)
+const article = await solicitud.json()
+
+---
+<article class="px-4 py-8 max-w-3xl mx-auto">
+    <header class="mb-6">
+        <h1 class="text-3xl md:text-4xl font-semibold text-slate-800 mb-2">{article.data[0].title}</h1>
+        <p class="text-sm text-slate-500">Publicado el {new Date(article.data[0].updatedAt).toLocaleDateString("es-ES", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        })}</p>
+    </header>
+    {article.data[0].cover && (
+        <img src={article.data[0].cover.url} alt={article.data[0].title} class="w-full h-auto mb-6 rounded-lg" />
+    )}
+</article>
